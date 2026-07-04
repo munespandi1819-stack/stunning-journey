@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}New Scan{% endblock %}
+{% block page_title %}New Scan{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="qsrc-card">
+      <h5 class="qsrc-card-title"><i class="bi bi-radar"></i> Scan a Website</h5>
+      <p class="text-secondary">
+        Enter a website URL to inspect its HTTPS configuration, TLS/SSL certificate,
+        protocol versions, cipher suites and post-quantum readiness.
+      </p>
+
+      <form method="POST" action="{{ url_for('scanner.scan') }}" id="scanForm" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="input-group input-group-lg mb-2">
+          <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+          {{ form.url(class="form-control", placeholder="https://example.com", autofocus=true) }}
+          {{ form.submit(class="btn btn-primary", id="scanSubmit") }}
+        </div>
+        {% for err in form.url.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        <div class="form-text">Example: <code>https://example.com</code></div>
+      </form>
+
+      <div id="scanSpinner" class="text-center py-4 d-none">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="text-secondary mt-2 mb-0">Scanning&hellip; this can take a few seconds.</p>
+      </div>
+    </div>
+
+    <div class="qsrc-card mt-3">
+      <h6 class="qsrc-card-title"><i class="bi bi-info-circle"></i> What we check</h6>
+      <div class="row g-2 small text-secondary">
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> HTTPS &amp; HTTP&rarr;HTTPS redirect</div>
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> TLS version &amp; weak protocols</div>
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> Cipher suite strength</div>
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> Certificate issuer &amp; expiry</div>
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> Self-signed / expired certs</div>
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> HSTS &amp; security headers</div>
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> Quantum-vulnerable keys (RSA/ECC)</div>
+        <div class="col-md-6"><i class="bi bi-check2 text-success"></i> Weighted risk score &amp; advice</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Show a spinner and disable the button while the scan runs.
+  document.getElementById('scanForm').addEventListener('submit', function () {
+    document.getElementById('scanSubmit').disabled = true;
+    document.getElementById('scanSpinner').classList.remove('d-none');
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,212 @@
+/* Quantum Safe Readiness Checker - dark cybersecurity theme
+   -----------------------------------------------------------
+   Layout: fixed sidebar + fluid main content. Colour palette leans on deep
+   navy/near-black surfaces with a cyan/indigo accent for a "security ops"
+   feel. Bootstrap 5 provides the component base; this file adds the shell,
+   cards, animated counters and progress styling. */
+
+:root {
+  --qsrc-bg: #0b1020;
+  --qsrc-surface: #131a2e;
+  --qsrc-surface-2: #1b2440;
+  --qsrc-border: #26304f;
+  --qsrc-accent: #4f8cff;
+  --qsrc-accent-2: #22d3ee;
+  --qsrc-text: #e6ecff;
+  --qsrc-muted: #8b97b8;
+  --qsrc-sidebar-w: 250px;
+}
+
+.qsrc-body {
+  background: radial-gradient(1200px 600px at 80% -10%, #16224a 0%, var(--qsrc-bg) 55%);
+  color: var(--qsrc-text);
+  min-height: 100vh;
+}
+
+/* ---------- Layout shell ---------- */
+.qsrc-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.qsrc-sidebar {
+  width: var(--qsrc-sidebar-w);
+  background: linear-gradient(180deg, var(--qsrc-surface) 0%, #0e1428 100%);
+  border-right: 1px solid var(--qsrc-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0.75rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  transition: transform 0.25s ease;
+  z-index: 1040;
+}
+
+.qsrc-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fff;
+  padding: 0.5rem 0.75rem 1.25rem;
+  letter-spacing: 0.06em;
+}
+.qsrc-brand i {
+  color: var(--qsrc-accent-2);
+  font-size: 1.6rem;
+}
+
+.qsrc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+.qsrc-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  color: var(--qsrc-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+.qsrc-nav-link i { font-size: 1.1rem; width: 1.4rem; text-align: center; }
+.qsrc-nav-link:hover { background: var(--qsrc-surface-2); color: #fff; }
+.qsrc-nav-link.active {
+  background: linear-gradient(90deg, rgba(79,140,255,0.25), rgba(34,211,238,0.12));
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--qsrc-accent-2);
+}
+
+.qsrc-sidebar-footer { border-top: 1px solid var(--qsrc-border); padding-top: 0.9rem; }
+.qsrc-user { display: flex; align-items: center; gap: 0.6rem; }
+.qsrc-user i { font-size: 1.8rem; color: var(--qsrc-accent); }
+.qsrc-user-name { font-weight: 600; }
+.qsrc-user-role { font-size: 0.75rem; color: var(--qsrc-muted); text-transform: capitalize; }
+
+.qsrc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.qsrc-topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--qsrc-border);
+  background: rgba(19, 26, 46, 0.6);
+  backdrop-filter: blur(6px);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+.qsrc-page-title { font-size: 1.25rem; margin: 0; font-weight: 600; }
+.qsrc-toggle { display: none; }
+
+.qsrc-content { padding: 1.5rem; flex: 1; }
+
+/* ---------- Cards ---------- */
+.qsrc-card {
+  background: var(--qsrc-surface);
+  border: 1px solid var(--qsrc-border);
+  border-radius: 0.9rem;
+  padding: 1.25rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.qsrc-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.qsrc-card-title i { color: var(--qsrc-accent-2); }
+
+/* ---------- Stat cards + animated counters ---------- */
+.stat-card { display: flex; align-items: center; gap: 1rem; }
+.stat-icon {
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.stat-label { font-size: 0.8rem; color: var(--qsrc-muted); }
+
+/* ---------- Progress bars ---------- */
+.qsrc-progress {
+  height: 1.25rem;
+  background: var(--qsrc-surface-2);
+  min-width: 90px;
+  font-size: 0.75rem;
+}
+
+/* ---------- Score ring on detail page ---------- */
+.qsrc-score-ring {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.5rem auto;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #fff;
+  box-shadow: inset 0 0 0 8px rgba(255, 255, 255, 0.12);
+}
+
+/* ---------- Activity list ---------- */
+.qsrc-activity { max-height: 360px; overflow-y: auto; }
+
+/* ---------- Auth pages ---------- */
+.qsrc-auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.qsrc-auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--qsrc-surface);
+  border: 1px solid var(--qsrc-border);
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.qsrc-auth-brand { text-align: center; margin-bottom: 1.5rem; }
+.qsrc-auth-brand i { font-size: 2.6rem; color: var(--qsrc-accent-2); }
+.qsrc-auth-brand h2 { font-size: 1.35rem; margin-top: 0.5rem; }
+.qsrc-auth-flash {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  width: min(90%, 420px);
+}
+
+/* ---------- Tables ---------- */
+.table-dark { --bs-table-bg: transparent; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 992px) {
+  .qsrc-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    transform: translateX(-100%);
+  }
+  .qsrc-sidebar.open { transform: translateX(0); }
+  .qsrc-toggle { display: inline-flex; }
+}

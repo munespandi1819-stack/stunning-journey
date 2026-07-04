@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Scan Result{% endblock %}
+{% block page_title %}Scan Result{% endblock %}
+
+{% block content %}
+{% set findings = scan.get_raw_findings() %}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{{ url_for('report.download_pdf', scan_id=scan.id) }}" class="btn btn-danger btn-sm"><i class="bi bi-file-pdf"></i> Download PDF</a>
+  <a href="{{ url_for('report.download_csv', scan_id=scan.id) }}" class="btn btn-success btn-sm"><i class="bi bi-filetype-csv"></i> Download CSV</a>
+  <a href="{{ url_for('scanner.history') }}" class="btn btn-outline-secondary btn-sm ms-auto"><i class="bi bi-arrow-left"></i> Back to History</a>
+</div>
+
+{% if scan.error %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> {{ scan.error }}</div>
+{% endif %}
+
+<!-- Summary header -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="qsrc-card text-center h-100">
+      <h6 class="text-secondary">Risk Score</h6>
+      <div class="qsrc-score-ring text-bg-{{ scan.risk_level | risk_badge }}">{{ scan.risk_score }}</div>
+      <div class="mt-2"><span class="badge text-bg-{{ scan.risk_level | risk_badge }} fs-6">{{ scan.risk_level }} Risk</span></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="qsrc-card h-100">
+      <h6 class="text-secondary">Quantum Readiness</h6>
+      <p class="fs-5 mb-1"><span class="badge text-bg-{{ scan.quantum_status | quantum_badge }}">{{ scan.quantum_status }}</span></p>
+      <p class="mb-1"><strong>Migration priority:</strong> {{ scan.migration_priority }}</p>
+      {% if findings.quantum and findings.quantum.vulnerable_components %}
+      <p class="small text-secondary mb-0">Vulnerable: {{ findings.quantum.vulnerable_components | join(', ') }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="qsrc-card h-100">
+      <h6 class="text-secondary">Target</h6>
+      <p class="mb-1 text-break"><i class="bi bi-globe"></i> {{ scan.url }}</p>
+      <p class="mb-1 small text-secondary">Host: {{ scan.hostname }}</p>
+      <p class="mb-0 small text-secondary">Scanned: {{ scan.scan_date | datetime }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <!-- Transport / certificate details -->
+  <div class="col-lg-6">
+    <div class="qsrc-card h-100">
+      <h5 class="qsrc-card-title"><i class="bi bi-hdd-network"></i> Connection &amp; Certificate</h5>
+      <table class="table table-dark table-sm mb-0">
+        <tbody>
+          <tr><th>HTTPS</th><td>{{ '✓ Enabled' if scan.https_enabled else '✗ Not enabled' }}</td></tr>
+          <tr><th>HSTS</th><td>{{ '✓ Present' if scan.hsts_enabled else '✗ Missing' }}</td></tr>
+          <tr><th>TLS Version</th><td>{{ scan.tls_version or 'N/A' }}</td></tr>
+          <tr><th>Cipher Suite</th><td class="text-break">{{ scan.cipher_suite or 'N/A' }}</td></tr>
+          <tr><th>Issuer</th><td class="text-break">{{ scan.cert_issuer or 'N/A' }}</td></tr>
+          <tr><th>Subject</th><td class="text-break">{{ scan.cert_subject or 'N/A' }}</td></tr>
+          <tr><th>Valid Until</th><td>{{ scan.cert_expiry | datetime }}</td></tr>
+          <tr><th>Expired</th><td>{{ 'Yes' if scan.cert_expired else 'No' }}</td></tr>
+          <tr><th>Self-Signed</th><td>{{ 'Yes' if scan.cert_self_signed else 'No' }}</td></tr>
+          <tr><th>Public Key</th><td>{{ scan.cert_key_type or 'N/A' }}{% if scan.cert_key_bits %} ({{ scan.cert_key_bits }} bits){% endif %}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Security headers + TLS versions -->
+  <div class="col-lg-6">
+    <div class="qsrc-card h-100">
+      <h5 class="qsrc-card-title"><i class="bi bi-shield-shaded"></i> Security Headers</h5>
+      {% set headers = scan.get_security_headers() %}
+      {% if headers %}
+        <ul class="list-group list-group-flush mb-3">
+          {% for name, value in headers.items() %}
+          <li class="list-group-item bg-transparent text-light px-0 py-1"><i class="bi bi-check-circle text-success"></i> {{ name }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-secondary">No security headers detected.</p>
+      {% endif %}
+      {% if findings.tls %}
+      <h6 class="text-secondary mt-2">Supported TLS Versions</h6>
+      <div>
+        {% for v in findings.tls.supported_versions %}
+          <span class="badge {{ 'text-bg-danger' if v in findings.tls.weak_versions else 'text-bg-success' }}">{{ v }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Recommendations -->
+<div class="qsrc-card mt-3">
+  <h5 class="qsrc-card-title"><i class="bi bi-lightbulb"></i> Recommendations</h5>
+  {% if scan.recommendations %}
+  <div class="list-group">
+    {% for rec in scan.recommendations %}
+    <div class="list-group-item bg-transparent text-light d-flex justify-content-between align-items-start">
+      <div>
+        <span class="badge text-bg-secondary me-2">{{ rec.category }}</span>
+        {{ rec.message }}
+      </div>
+      <span class="badge {{ {'critical':'text-bg-dark','high':'text-bg-danger','medium':'text-bg-warning','low':'text-bg-info','info':'text-bg-success'}.get(rec.severity, 'text-bg-secondary') }}">{{ rec.severity }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-secondary mb-0">No recommendations.</p>
+  {% endif %}
+</div>
+{% endblock %}
