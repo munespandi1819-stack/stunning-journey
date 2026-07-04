@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.Python
+venv/
+env/
+.venv/
+
+# Flask / instance data
+instance/*.db
+instance/database.db
+
+# Generated reports
+reports/generated/*
+!reports/generated/.gitkeep
+
+# Environment
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
